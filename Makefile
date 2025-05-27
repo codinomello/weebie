@@ -1,34 +1,20 @@
-# Sistema operacional do binário
-OS=LINUX
+.PHONY: dev generate build test up down
 
-# Nome do binário gerado
-BINARY_NAME=projeto
+dev: generate
+	docker compose up -d --wait mongo
+	go run ./cmd/server
 
-# Nome do arquivo
-FILE_NAME=main.go
-
-# Diretório do código fonte
-SOURCE_DIRECTORY=cmd
-
-# Comando para rodar o programa
-run:
-	templ generate && cd $(SOURCE_DIRECTORY) && go run $(FILE_NAME)
-
-# Comando para compilar o programa
-build:
-	templ generate && cd $(SOURCE_DIRECTORY) && go build -o $(BINARY_NAME) $(FILE_NAME)
-
-# Comando para limpar o binário gerado
-clean:
-	del $(BINARY_NAME)
-
-# Comando para compilar os componentes
-templ:
+generate:
 	templ generate
 
-# Comando para compilar TypeScript para JavaScript
-ts:
-	tsc
+build: generate
+	go build -o bin/weebie ./cmd/server
 
-# Comando padrão (executado ao rodar apenas 'make')
-default: run
+test:
+	go test ./...
+
+up:
+	docker compose up --build -d
+
+down:
+	docker compose down

@@ -1,89 +1,85 @@
-# 🌍 Weebie
+# weebie
 
-Bem-vindo ao Weebie - Sistema de Iniciativas Comunitárias 🏘️
+[![Go Version](https://img.shields.io/github/go-mod/go-version/codinomello/weebie-go)](https://go.dev/dl/)
+[![License](https://img.shields.io/github/license/codinomello/weebie-go)](LICENSE)
 
-Este sistema web permite a criação, gestão e compartilhamento de iniciativas de projetos com foco no desenvolvimento de comunidades locais. Nosso objetivo é promover práticas sustentáveis e facilitar a colaboração entre indivíduos e organizações comprometidas com um futuro mais colaborativo.
+Weebie is a web application for discovering and managing community initiatives. It brings projects, members, and sustainability goals together in a Go application with server-rendered pages.
 
-[![Go Version](https://img.shields.io/badge/Go-1.24%2B-blue?logo=go)](https://golang.org/)
-[![Firebase](https://img.shields.io/badge/Firebase-Auth-orange?logo=firebase)](https://firebase.google.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-8.0%2B-green?logo=mongodb)](https://www.mongodb.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](https://github.com/codinomello/weebie-go/blob/main/LICENSE)
+The project is currently being reorganized. Some imports and build commands still refer to the previous directory structure.
 
-## 🎨 Visual da Página Web
+## Stack
 
-O Weebie foi projetado com um design moderno e responsivo, garantindo uma experiência de usuário agradável tanto em dispositivos desktop quanto móveis. Abaixo, você pode conferir o logo do projeto e algumas capturas de tela que ilustram o visual da página web.
+- Go and net/http
+- Templ for server-rendered HTML
+- HTMX and Tailwind CSS for the web interface
+- MongoDB for persistence
+- Firebase Authentication for account integration
 
-### Logo do Weebie
-<img src="https://raw.githubusercontent.com/codinomello/weebie-go/main/images/icons/house_with_garden.png" width="50" height="50"/>
+## Requirements
 
-### Capturas de Tela
+- Go 1.26.3 or later
+- MongoDB
+- A Firebase project with a service account credentials file
+- Templ CLI for regenerating templates
 
-<!--#### Visual em Desktop
-<img src="https://raw.githubusercontent.com/codinomello/weebie-go/main/repo/desktop.png" width="800" height="450"/>-->
+## Configuration
 
-#### Visual em Celular
-<img src="https://raw.githubusercontent.com/codinomello/weebie-go/main/images/repo/phone.png" width="435" height="800"/>
+Create a local `.env` file in the repository root and configure:
 
+```env
+PORT=8080
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DATABASE=weebie
+FIREBASE_CREDENTIALS=/absolute/path/to/credentials.json
+```
 
-## 🛠️ Tecnologias Utilizadas
+Keep the credentials file and `.env` outside version control. The server reads `FIREBASE_CREDENTIALS` as a file path.
 
-- **Back-end**: [Go](https://golang.org/) 🐹
-- **Front-end**: [Templ](https://github.com/arschles/templ) 🖼️
-- **Banco de Dados**: [MongoDB](https://www.mongodb.com/) 🍃
-- **Autenticação**: [Firebase](https://firebase.google.com/products/auth) 🔐
-- **Interatividade**: [HTMX](https://htmx.org/) ⚡
-- **UI e UX**: [Flowbite](https://flowbite.com/) 🎨 + [Tailwind CSS](https://tailwindcss.com/) 🖌
+## Development
 
-## 🚀 Funcionalidades Principais
+Install the template generator if you need to change `.templ` files:
 
-- **🌱 Criação de Iniciativas**:  
-  Cadastre novas iniciativas sustentáveis com detalhes como título, descrição, objetivos e impacto esperado.
+```sh
+go install github.com/a-h/templ/cmd/templ@v0.3.865
+```
 
-- **📊 Gestão de Projetos**:  
-  Acompanhe o progresso das iniciativas, atribua tarefas e defina prazos de forma eficiente.
+Generate templates and run checks:
 
-- **🤝 Colaboração**:  
-  Conecte-se com outros usuários e organizações para colaborar em projetos sustentáveis.
+```sh
+templ generate
+go test ./...
+go vet ./...
+```
 
-- **📈 Relatórios e Análises**:  
-  Gere relatórios sobre o impacto das iniciativas e visualize métricas de sucesso.
+The current entry point is `cmd/server`. Once the ongoing import and build-path migration is complete, start it from the repository root with:
 
-## 🛠️ Como Executar o Projeto
+```sh
+go run ./cmd/server
+```
 
-### 📋 Pré-requisitos
+The Makefile and Docker configuration use the new entry point. The legacy controller imports still need to be reconciled with the current Firebase integration before the application builds.
 
-- **Go** 1.24 ou superior 🐹
-- **MongoDB (Atlas)** 8.0 ou superior 🍃
+## Project structure
 
-## 📩 Instalação
+```text
+cmd/server/                Application entry point
+internal/auth/             Firebase integration
+internal/config/           Configuration and environment loading
+internal/controller/       Application controllers
+internal/database/         MongoDB connection and indexes
+internal/domain/           Domain data types
+internal/handler/          HTTP handlers
+internal/middleware/       HTTP middleware
+internal/repository/       MongoDB repositories
+internal/router/          Route registration
+internal/web/components/   Templ components
+internal/web/pages/        Public and private pages
+internal/web/static/       Embedded CSS, JavaScript and images
+docs/                      Technical notes
+```
 
-1. **Clone o repositório**:
-   ```bash
-   git clone https://github.com/codinomello/weebie-go.git
-   cd weebie-go
+Static assets are embedded in the application binary. Run commands from the repository root.
 
-2. **Adicione o .env + firebase.json**:
-   ```bash
-   touch .env
+## License
 
-3. **Configure as variáveis de ambiente**:
-   ```bash
-   # Porta do servidor HTTP
-   PORT=...
-
-   # URI do MongoDB
-   MONGODB_URI=...
-
-   # Base de dados MongoDB
-   MONGODB_DATABASE=...
-
-   # Configuração do Firebase
-   FIREBASE_CREDENTIALS=...
-
-4. **Instale o templ**:
-   ```go
-   go install github.com/a-h/templ/cmd/templ@latest
-
-5. **Execute o projeto**:
-   ```bash
-   make
+MIT. See [LICENSE](LICENSE).
